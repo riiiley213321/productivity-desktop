@@ -1,0 +1,51 @@
+{
+  "region": "China",
+  "regionLabel": "China Holidays",
+  "year": 2025,
+  "verified": true,
+  "source": {
+    "name": "国务院办公厅关于2025年部分节假日安排的通知 (General Office of the State Council — Arrangements for some public holidays in 2025), issued 12 November 2024 — verbatim full notice text",
+    "url": "https://finance.sina.com.cn/jjxw/2024-11-12/doc-incvvcyc9427192.shtml",
+    "publisher": "新浪财经 (Sina Finance) reprinting the 受权发布 / 新华社 full text of the official notice",
+    "type": "official notice (full text via state-media reprint)",
+    "retrieved": "2026-10-09",
+    "notes": "Full notice text was retrieved and read verbatim; every weekday annotation (1月28日周二, 5月31日周六, 10月1日周三, …) matches the real 2025 Gregorian calendar. www.gov.cn itself was unreachable from the environment that built this file (connection reset), so a state-media republication of the same notice is cited instead of the canonical gov.cn article URL. First year under the revised 《全国年节及纪念日放假办法》 (amended November 2024, effective 2025-01-01), which added two statutory days — Spring Festival +1 (now including Chinese New Year's Eve) and Labour Day +1. The notice issued National Day and Mid-Autumn Festival as ONE merged block (item 六, 1–8 October) and never states Mid-Autumn's own Gregorian date, so no separate Mid-Autumn entry is asserted for 2025."
+  },
+  "holidays": [
+    { "date": "2025-01-01", "name": "New Year's Day", "nameZh": "元旦", "festival": "New Year's Day" },
+    { "date": "2025-01-28", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-01-29", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-01-30", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-01-31", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-02-01", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-02-02", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-02-03", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-02-04", "name": "Spring Festival", "nameZh": "春节", "festival": "Spring Festival" },
+    { "date": "2025-04-04", "name": "Qingming Festival", "nameZh": "清明节", "festival": "Qingming Festival" },
+    { "date": "2025-04-05", "name": "Qingming Festival", "nameZh": "清明节", "festival": "Qingming Festival" },
+    { "date": "2025-04-06", "name": "Qingming Festival", "nameZh": "清明节", "festival": "Qingming Festival" },
+    { "date": "2025-05-01", "name": "Labour Day", "nameZh": "劳动节", "festival": "Labour Day" },
+    { "date": "2025-05-02", "name": "Labour Day", "nameZh": "劳动节", "festival": "Labour Day" },
+    { "date": "2025-05-03", "name": "Labour Day", "nameZh": "劳动节", "festival": "Labour Day" },
+    { "date": "2025-05-04", "name": "Labour Day", "nameZh": "劳动节", "festival": "Labour Day" },
+    { "date": "2025-05-05", "name": "Labour Day", "nameZh": "劳动节", "festival": "Labour Day" },
+    { "date": "2025-05-31", "name": "Dragon Boat Festival", "nameZh": "端午节", "festival": "Dragon Boat Festival" },
+    { "date": "2025-06-01", "name": "Dragon Boat Festival", "nameZh": "端午节", "festival": "Dragon Boat Festival" },
+    { "date": "2025-06-02", "name": "Dragon Boat Festival", "nameZh": "端午节", "festival": "Dragon Boat Festival" },
+    { "date": "2025-10-01", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-02", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-03", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-04", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-05", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-06", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-07", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-08", "name": "National Day & Mid-Autumn Festival", "nameZh": "国庆节、中秋节", "festival": "National Day & Mid-Autumn Festival" }
+  ],
+  "makeupWorkdays": [
+    { "date": "2025-01-26", "for": "Spring Festival" },
+    { "date": "2025-02-08", "for": "Spring Festival" },
+    { "date": "2025-04-27", "for": "Labour Day" },
+    { "date": "2025-09-28", "for": "National Day & Mid-Autumn Festival" },
+    { "date": "2025-10-11", "for": "National Day & Mid-Autumn Festival" }
+  ]
+}

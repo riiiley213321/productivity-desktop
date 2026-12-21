@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Settings</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px 22px 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background: #f5f3ee;
+      color: #171717;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .group + .group {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px dashed #e8e6e1;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #b3b0a8;
+    }
+
+    .value {
+      font-size: 17px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .row { display: flex; align-items: center; gap: 10px; }
+
+    .step {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      border: 1px solid #e8e6e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #171717;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .step:hover { background: #f0eee9; }
+    .step:active { transform: scale(0.94); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: #e4e3f2;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #A9A3E8;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid rgba(169, 163, 232, 0.5);
+      outline-offset: 4px;
+    }
+
+    .marks {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 40px 0;
+      font-size: 11px;
+      color: #b3b0a8;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #8a8a8a;
+    }
+
+    /* Startup opt-in */
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 2px;
+      font-size: 14px;
+      color: #171717;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      margin: 0;
+      border: 1.5px solid #d6d3cd;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .toggle input:checked {
+      background-color: #111;
+      border-color: #111;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 6'/></svg>");
+      background-size: 12px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .toggle input:focus-visible {
+      outline: 2px solid rgba(169, 163, 232, 0.5);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================== Panel Size ===================== -->
+  <section class="group">
+    <div class="group-head">
+      <h1>Panel Size</h1>
+      <span class="value" id="sizeValue">80%</span>
+    </div>
+
+    <div class="row">
+      <button class="step" id="sizeMinus" type="button" aria-label="Decrease size 1%">−</button>
+      <input id="sizeSlider" type="range" min="25" max="100" step="1" value="80" aria-label="Panel size">
+      <button class="step" id="sizePlus" type="button" aria-label="Increase size 1%">+</button>
+    </div>
+
+    <div class="marks"><span>25%</span><span>100%</span></div>
+    <div class="hint">Scales the whole panel (cards, fonts, icons, spacing)</div>
+  </section>
+
+  <!-- ===================== Panel Width ==================== -->
+  <section class="group">
+    <div class="group-head">
+      <h1>Panel Width</h1>
+      <span class="value" id="widthValue">82%</span>
+    </div>
+
+    <div class="row">
+      <button class="step" id="widthMinus" type="button" aria-label="Decrease width 1%">−</button>
+      <input id="widthSlider" type="range" min="70" max="100" step="1" value="82" aria-label="Panel width">
+      <button class="step" id="widthPlus" type="button" aria-label="Increase width 1%">+</button>
+    </div>
+
+    <div class="marks"><span>70%</span><span>100%</span></div>
+    <div class="hint">Changes the panel's width / aspect ratio — fonts stay the same size</div>
+  </section>
+
+  <!-- ===================== Startup ====================== -->
+  <section class="group">
+    <div class="group-head">
+      <h1>Startup</h1>
+    </div>
+
+    <label class="toggle" for="autostartToggle">
+      <input type="checkbox" id="autostartToggle">
+      <span>Start with Windows</span>
+    </label>
+
+    <div class="hint">Shows the desktop widget automatically when you sign in. Off by default.</div>
+  </section>
+
+  <script>
+    (function () {
+      var api = window.desktop;
+
+      function setup(sliderId, valueId, minusId, plusId, min, max, fallback, apply) {
+        var slider = document.getElementById(sliderId);
+        var valueEl = document.getElementById(valueId);
+
+        function clamp(n) {
+          return Math.min(max, Math.max(min, Math.round(n)));
+        }
+
+        function render(pct) {
+          slider.value = String(pct);
+          valueEl.textContent = pct + "%";
+        }
+
+        function commit(pct) {
+          var next = clamp(pct);
+          render(next);
+          apply(next);
+        }
+
+        slider.addEventListener("input", function () {
+          commit(Number(slider.value));
+        });
+        document.getElementById(minusId).addEventListener("click", function () {
+          commit(Number(slider.value) - 1);
+        });
+        document.getElementById(plusId).addEventListener("click", function () {
+          commit(Number(slider.value) + 1);
+        });
+
+        slider.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            commit(Number(slider.value) - 1);
+            e.preventDefault();
+          } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            commit(Number(slider.value) + 1);
+            e.preventDefault();
+          }
+        });
+
+        render(fallback);
+        return { render: render, clamp: clamp };
+      }
+
+      var size = setup("sizeSlider", "sizeValue", "sizeMinus", "sizePlus", 25, 100, 80, function (pct) {
+        if (api && api.setScale) api.setScale(pct);
+      });
+
+      var width = setup("widthSlider", "widthValue", "widthMinus", "widthPlus", 70, 100, 82, function (pct) {
+        if (api && api.setWidth) api.setWidth(pct);
+      });
+
+      if (api && api.getSettings) {
+        api
+          .getSettings()
+          .then(function (s) {
+            if (!s) return;
+            if (typeof s.scale === "number") size.render(size.clamp(s.scale));
+            if (typeof s.width === "number") width.render(width.clamp(s.width));
+          })
+          .catch(function () {});
+      }
+
+      /* ---- Start with Windows (opt-in, off unless the user chose it) ---- */
+      var autoToggle = document.getElementById("autostartToggle");
+      if (autoToggle) {
+        if (api && api.getAutostart) {
+          api
+            .getAutostart()
+            .then(function (on) {
+              autoToggle.checked = !!on;
+            })
+            .catch(function () {});
+        }
+        autoToggle.addEventListener("change", function () {
+          if (api && api.setAutostart) api.setAutostart(autoToggle.checked).catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

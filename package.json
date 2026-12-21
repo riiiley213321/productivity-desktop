@@ -1,0 +1,82 @@
+{
+  "name": "productivity-widget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Productivity Dashboard + transparent frameless Windows desktop Widget Panel (one window, 5 cards).",
+  "author": "Productivity",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dashboard": "electron . --dashboard",
+    "widget": "electron . --widget-only",
+    "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-app-icon.ps1",
+    "icons": "node scripts/make-icons.js",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
+    "fix-wincodesign": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ensure-wincodesign-cache.ps1",
+    "holidays": "node scripts/build-holiday-data.js",
+    "holidays:check": "node scripts/build-holiday-data.js --check",
+    "test": "node test-rollover.js && node test-subtasks.js && node test-calendar.js && node test-history.js && node test-desktop-visibility.js && node test-inline-rename.js && node test-package.js",
+    "dist": "npm run fix-wincodesign && electron-builder --win",
+    "pack": "npm run fix-wincodesign && electron-builder --win --dir",
+    "release": "npm run fix-wincodesign && electron-builder --win --config.directories.output=release"
+  },
+  "dependencies": {
+    "koffi": "^2.6.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.local.productivity.dashboard",
+    "productName": "Productivity",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "script.js",
+      "calendar/**/*",
+      "history/**/*",
+      "electron/**/*",
+      "!node_modules/koffi/build/koffi/darwin_*/**",
+      "!node_modules/koffi/build/koffi/freebsd_*/**",
+      "!node_modules/koffi/build/koffi/linux_*/**",
+      "!node_modules/koffi/build/koffi/musl_*/**",
+      "!node_modules/koffi/build/koffi/openbsd_*/**",
+      "!node_modules/koffi/doc/**",
+      "!node_modules/koffi/src/**",
+      "!node_modules/koffi/vendor/**"
+    ],
+    "asarUnpack": [
+      "**/node_modules/koffi/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "electron/icon.ico",
+      "artifactName": "Productivity-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Productivity",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Productivity-Setup-${version}.${ext}"
+    }
+  }
+}

@@ -1,0 +1,2574 @@
+/* ============================================================
+   Productivity Dashboard —— 美式简约 / macOS Widget 风格
+   暖白背景 · 黑白为主 · 少量橙色强调 · 留白充足
+   ============================================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f5f3ee;                 /* 暖白背景 */
+  --card: #ffffff;               /* 卡片 */
+  --ink: #171717;                /* 主文字 */
+  --ink-soft: #55554f;
+  --muted: #8a8a8a;              /* 次级文字 */
+  --faint: #b3b0a8;             /* 更浅文字 */
+  --line: #e8e6e1;              /* 边框 */
+  --line-soft: #f0eee9;         /* 极浅分隔线 */
+  --field: #f4f2ed;            /* 输入框底 */
+  --accent: #ff9500;            /* 主强调色（暖橙） */
+  --accent-deep: #f08a00;
+  --danger: #d64545;            /* 低饱和红 */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 8px 28px rgba(0, 0, 0, 0.07);
+  --radius: 20px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+input, button, textarea, select {
+  font-family: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===== 页面容器 ===== */
+.page {
+  max-width: 884px;
+  margin: 0 auto;
+  padding: 48px 40px 88px;
+}
+
+/* ===== 页面头部 ===== */
+.site-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.page-title {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.page-sub {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.header-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  margin-top: 8px;
+}
+
+/* ===== Dashboard 网格（Bento / auto-flow，支持拖拽排序自动重排） ===== */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: row dense;
+  gap: 20px;
+  align-items: start;
+}
+
+/* 保留各 Widget 的尺寸比例：Today 为主卡（跨两行），其余为单格 */
+.card--today   { grid-column: span 1; grid-row: span 2; }
+.widget--date  { grid-column: span 1; grid-row: span 1; }
+.widget--stats { grid-column: span 1; grid-row: span 1; }
+.card--ongoing { grid-column: span 1; grid-row: span 1; }
+.card--daily   { grid-column: span 1; grid-row: span 1; }
+
+/* ===== 卡片 ===== */
+.card,
+.widget {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+  transition: box-shadow 0.25s ease;
+  position: relative; /* 作为「···」菜单的定位上下文 */
+}
+
+.card {
+  overflow: hidden; /* 让顶部彩色 Header 完整贴齐卡片的圆角 */
+}
+
+.card:hover,
+.widget:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -24px -24px 20px; /* 横向占满卡片宽度、贴齐顶部 */
+  padding: 11px 16px;
+}
+
+.kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.2;
+}
+
+/* 卡片 Header 配色（直接使用指定 HEX，不加渐变） */
+.card--today .card-head   { background: #E8E7F8; } /* Today */
+
+
+/* ===== 轻量添加任务 ===== */
+.add-task {
+  margin-bottom: 6px;
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.add-btn:hover {
+  color: var(--ink);
+  border-color: var(--faint);
+  background: #fbfaf7;
+}
+
+.add-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0 8px;
+  animation: fade-in 0.2s ease;
+}
+
+.todo-input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.todo-input::placeholder {
+  color: var(--faint);
+}
+
+.todo-input:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.12);
+}
+
+.add-hint {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ===== 任务列表 ===== */
+.todo-list,
+.completed-list {
+  list-style: none;
+  margin-top: 6px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 2px;
+  animation: fade-in 0.22s ease;
+}
+
+.todo-item.has-next .todo-text {
+  border-bottom: 1px dashed #E3E3E3;
+}
+
+/* 自定义复选框 */
+.todo-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1.5px solid #d6d3cd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+}
+
+.todo-checkbox:hover {
+  border-color: var(--faint);
+}
+
+.todo-checkbox:active {
+  transform: scale(0.9);
+}
+
+.todo-checkbox:checked {
+  background-color: #111;
+  border-color: #111;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 6'/></svg>");
+  background-size: 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.todo-checkbox:focus-visible {
+  outline: 2px solid rgba(255, 149, 0, 0.45);
+  outline-offset: 2px;
+}
+
+/* 任务文本（未完成：纯黑 #111111） */
+.todo-text {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: #111111;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  transition: color 0.2s, opacity 0.2s;
+  user-select: none;
+}
+
+/* 完成任务 */
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: var(--faint);
+  opacity: 0.8;
+}
+
+.todo-item.completed {
+  opacity: 0.72;
+}
+
+/* 删除按钮：默认隐藏，hover 任务时显示 */
+.btn-delete {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.18s, color 0.18s, background 0.18s;
+}
+
+.todo-item:hover .btn-delete,
+.goal-item:hover .btn-delete,
+.tm-item:hover .btn-delete,
+.btn-delete:focus-visible {
+  opacity: 1;
+}
+
+.btn-delete:hover {
+  color: var(--danger);
+  background: #fbf0f0;
+}
+
+.btn-delete svg {
+  display: block;
+}
+
+/* ===== Subtasks =====
+   A subtask row sits directly under its parent task, indented so its checkbox
+   lines up with the parent's text. Same font stack / weight / colour as normal
+   tasks, 1–2 px smaller, no card, no background, no new accent colour. */
+
+.btn-add-sub {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.18s, color 0.18s, background 0.18s;
+}
+
+.todo-item:hover .btn-add-sub,
+.tm-item:hover .btn-add-sub,
+.goal-item:hover .btn-add-sub,
+.btn-add-sub:focus-visible {
+  opacity: 1;
+}
+
+.btn-add-sub:hover {
+  color: #111;
+  background: var(--field);
+}
+
+.btn-add-sub svg {
+  display: block;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 2px;
+  animation: fade-in 0.2s ease;
+}
+
+/* indent: aligns the subtask checkbox with the parent task's text */
+.todo-list .subtask-item,
+.todo-list .subtask-add,
+.completed-list .subtask-item,
+.completed-list .subtask-add {
+  padding-left: 29px;
+}
+
+.tm-list .subtask-item,
+.tm-list .subtask-add {
+  padding-left: 25px;
+}
+
+.goals-list .subtask-item,
+.goals-list .subtask-add {
+  padding-left: 34px;
+}
+
+.subtask-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border: 1.5px solid #d6d3cd;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+}
+
+.subtask-check:hover {
+  border-color: var(--faint);
+}
+
+.subtask-check:active {
+  transform: scale(0.9);
+}
+
+.subtask-check:checked {
+  background-color: #111;
+  border-color: #111;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 6'/></svg>");
+  background-size: 9px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.subtask-check:focus-visible {
+  outline: 2px solid rgba(255, 149, 0, 0.45);
+  outline-offset: 2px;
+}
+
+.subtask-text {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 400;
+  color: #111111;
+  line-height: 1.35;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.subtask-item .btn-delete {
+  width: 24px;
+  height: 24px;
+}
+
+.subtask-item .btn-delete svg {
+  width: 13px;
+  height: 13px;
+}
+
+.subtask-item:hover .btn-delete {
+  opacity: 1;
+}
+
+.subtask-add {
+  display: flex;
+  padding: 2px 2px 6px;
+}
+
+.subtask-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #111111;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.subtask-input::placeholder {
+  color: var(--faint);
+}
+
+.subtask-input:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.12);
+}
+
+/* ===== 已完成折叠区 ===== */
+.completed-block {
+  margin-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 8px;
+}
+
+.completed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #9c9c9c;
+  cursor: pointer;
+  padding: 2px 0;
+  transition: color 0.2s;
+}
+
+.completed-toggle:hover {
+  color: var(--ink);
+}
+
+.completed-toggle .chev {
+  display: inline-block;
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.completed-toggle[aria-expanded="false"] .chev {
+  transform: rotate(-90deg);
+}
+
+.completed-num {
+  color: #9c9c9c;
+  font-weight: 400;
+  min-width: 10px;
+  text-align: center;
+}
+
+.completed-list {
+  margin-top: 2px;
+}
+
+.completed-list .todo-item {
+  opacity: 0.7;
+}
+
+.completed-list .todo-text {
+  color: var(--muted);
+}
+
+/* ===== 卡片底部计数 ===== */
+.card-tail {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.card-tail b {
+  color: var(--ink);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* ===== 空状态 ===== */
+.empty-state {
+  text-align: center;
+  font-size: 13px;
+  color: var(--faint);
+  padding: 20px 0 6px;
+}
+
+/* ===== Goals（近期任务）编号清单 ===== */
+.goals-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.goals-list {
+  list-style: none;
+  margin: 0;
+}
+
+.goal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 2px;
+}
+
+.goal-num {
+  flex-shrink: 0;
+  min-width: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.goal-text {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 400;
+  color: #111111;
+  line-height: 1.5;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.goal-item.done .goal-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: var(--faint);
+  opacity: 0.8;
+}
+
+.card .goals-list + .add-task {
+  margin-top: 12px;
+}
+
+/* ===== This Month（原 Daily）===== */
+.tm-body {
+  display: flex;
+  gap: 18px;
+  min-height: 0;
+}
+
+.tm-left {
+  display: flex;
+  align-items: center;          /* 信息组整体垂直居中 */
+  justify-content: flex-start;  /* 信息组靠左 */
+  width: 92px;
+  flex-shrink: 0;
+}
+
+.month-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;      /* icon / 文字组严格左对齐同一竖线 */
+}
+
+.month-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;                     /* 9 与 This Month 紧凑间距 */
+}
+
+.tm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #A9A3E8;
+  color: #fff;
+}
+
+.tm-icon svg {
+  display: block;
+}
+
+.tm-monthnum {
+  font-size: 30px;
+  font-weight: 700;
+  color: #111;
+  line-height: 1;
+}
+
+.tm-label {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #A9A3E8;
+}
+
+.tm-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tm-list {
+  list-style: none;
+  margin: 0;
+}
+
+.tm-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 2px;
+}
+
+.tm-item.has-next .tm-text {
+  border-bottom: 1px dashed #E3E3E3;
+}
+
+/* 圆形 checkbox */
+.tm-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #d9d7e0;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.tm-check:hover {
+  border-color: #8E89C7;
+}
+
+.tm-check:checked {
+  background-color: #8E89C7;
+  border-color: #8E89C7;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 6'/></svg>");
+  background-size: 10px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.tm-check:focus-visible {
+  outline: 2px solid rgba(142, 137, 199, 0.4);
+  outline-offset: 2px;
+}
+
+.tm-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 400;
+  color: #111111;
+  line-height: 1.4;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.tm-item.done .tm-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: #a9a7b8;
+  opacity: 0.85;
+}
+
+.tm-right .add-task {
+  margin-top: 8px;
+}
+
+/* ===== Widgets ===== */
+.widget--date {
+  overflow: hidden;
+  padding: 0;
+  text-align: center;
+}
+
+.wdate-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F7D9DC;
+  color: #111;
+  font-weight: 600;
+  padding: 11px 16px;
+}
+
+.wdate-body {
+  padding: 22px 24px 20px;
+}
+
+.date-num {
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1;
+  color: #111111;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+}
+
+.date-info {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.widget--stats .stats-grid {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+
+.stat-cell {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress {
+  flex: 1;
+  height: 6px;
+  background: var(--line-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.pct {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 40px;
+  text-align: right;
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ===== 删除确认弹窗 ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 23, 23, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  animation: fade-in 0.18s ease;
+}
+
+.modal {
+  width: 100%;
+  max-width: 360px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.14);
+  padding: 24px 22px 20px;
+  animation: pop-in 0.2s ease;
+}
+
+.modal h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.modal-text {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+  word-break: break-word;
+}
+
+#modal-task-text {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 9px 18px;
+  transition: background 0.2s, color 0.2s, filter 0.2s;
+}
+
+.btn-neutral {
+  background: var(--field);
+  color: var(--ink-soft);
+}
+
+.btn-neutral:hover {
+  background: var(--line);
+}
+
+.btn-danger {
+  background: #fbeeee;
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #f6e0e0;
+  filter: saturate(1.05);
+}
+
+/* ===== 提示气泡 ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%) translateY(16px);
+  background: #171717;
+  color: #fff;
+  font-size: 13.5px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  z-index: 200;
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== 页脚 ===== */
+.site-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 34px;
+}
+
+/* ===== 动画 ===== */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ===== Widget 拖拽排序 ===== */
+.drag-handle { cursor: grab; touch-action: none; }
+.drag-handle:active { cursor: grabbing; }
+
+.widget-ghost { opacity: 0.4; }
+.widget-chosen { cursor: grabbing; }
+.widget-drag {
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+  opacity: 0.96;
+}
+
+/* ===== Widget「···」菜单 ===== */
+.widget-menu-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 6;
+  transition: opacity 0.18s, background 0.18s, color 0.18s;
+}
+
+.card:hover .widget-menu-btn,
+.widget:hover .widget-menu-btn,
+.widget-menu-btn:focus-visible {
+  opacity: 1;
+}
+
+.widget-menu-btn:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.widget-menu {
+  position: absolute;
+  top: 46px;
+  right: 12px;
+  min-width: 168px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+  padding: 6px;
+  z-index: 60;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.menu-item:hover {
+  background: var(--field);
+}
+
+.menu-confirm {
+  padding: 6px;
+}
+
+.menu-confirm-text {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.menu-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.menu-cancel,
+.menu-ok {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.menu-cancel {
+  background: var(--field);
+  color: var(--ink-soft);
+}
+
+.menu-cancel:hover {
+  background: var(--line);
+}
+
+.menu-ok {
+  background: #fbeeee;
+  color: var(--danger);
+}
+
+.menu-ok:hover {
+  background: #f6e0e0;
+}
+
+/* ===== 页面头部操作 & 管理入口 ===== */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.edit-widgets-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.edit-widgets-btn:hover {
+  color: var(--ink);
+  border-color: var(--faint);
+  background: #fbfaf7;
+}
+
+/* ===== 隐藏 Widget 管理面板 ===== */
+.widgets-panel {
+  position: fixed;
+  top: 64px;
+  right: 40px;
+  width: 250px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.16);
+  z-index: 80;
+  padding: 16px;
+}
+
+.widgets-panel h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.hidden-widgets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hidden-widget-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.hidden-widget-item .name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hidden-widget-item .add {
+  border: none;
+  background: var(--field);
+  color: var(--ink);
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.hidden-widget-item .add:hover {
+  background: var(--line);
+}
+
+.hidden-widgets-empty {
+  font-size: 12.5px;
+  color: var(--faint);
+  text-align: center;
+  padding: 6px 0;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 1024px) {
+  .page {
+    padding: 36px 22px 70px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+  }
+
+  .card,
+  .widget,
+  .dashboard > * {
+    grid-area: auto;
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 24px 16px 56px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+
+  .header-tag {
+    display: none;
+  }
+
+  .card,
+  .widget {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .widget--date {
+    padding: 0;
+  }
+
+  .wdate-body {
+    padding: 18px 16px 16px;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+
+  .date-num {
+    font-size: 48px;
+  }
+
+  /* 触屏：删除按钮保持可见便于点击 */
+  .btn-delete {
+    opacity: 0.55;
+  }
+
+  .todo-item:active .btn-delete {
+    opacity: 1;
+  }
+
+  .tm-item:active .btn-delete {
+    opacity: 1;
+  }
+
+  /* 触屏无 hover：Subtask 的 + / 删除按钮保持半可见 */
+  .btn-add-sub {
+    opacity: 0.55;
+  }
+
+  .btn-add-sub:active {
+    opacity: 1;
+  }
+
+  .subtask-item .btn-delete {
+    opacity: 0.55;
+  }
+
+  .subtask-item:active .btn-delete {
+    opacity: 1;
+  }
+
+  /* 触屏无 hover，Widget 菜单按钮保持半可见 */
+  .widget-menu-btn {
+    opacity: 0.55;
+  }
+
+  .widget-menu-btn:active {
+    opacity: 1;
+  }
+
+  .widgets-panel {
+    right: 16px;
+    top: 56px;
+  }
+}
+
+/* ============================================================
+   App shell: Sidebar + main content  (macOS-style)
+   仅在网页版 Dashboard / Calendar 中生效；
+   Desktop Widget mode 会在文件末尾把这一层完全还原（见 html.widget-mode 段）。
+   ============================================================ */
+.app {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* -------- Sidebar -------- */
+.sidebar {
+  flex: 0 0 208px;
+  width: 208px;
+  align-self: stretch;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 18px;
+  background: #eeece7;
+  border-right: 1px solid #e3e0d9;
+  transition: flex-basis 0.18s ease, width 0.18s ease;
+  overflow: hidden;
+}
+
+.sidebar-head {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 14px 8px;
+}
+
+.sidebar-toggle {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: #6f6c64;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(0, 0, 0, 0.055);
+  color: #262521;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 10px;
+  flex: 1 1 auto;
+}
+
+/* hairline separator, macOS style */
+.sidebar-nav::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: #e0ddd6;
+  margin: 0 4px 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: #4a4842;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease;
+}
+
+.nav-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.nav-item.is-active {
+  background: rgba(0, 0, 0, 0.075);
+  color: #171717;
+}
+
+.nav-icon {
+  flex: 0 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #74716a;
+}
+
+.nav-item.is-active .nav-icon {
+  color: #171717;
+}
+
+.nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* -------- Sidebar collapsed: icons only -------- */
+.app.sidebar-collapsed .sidebar {
+  flex-basis: 64px;
+  width: 64px;
+}
+
+.app.sidebar-collapsed .sidebar-head {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.app.sidebar-collapsed .sidebar-nav {
+  padding: 0 10px;
+}
+
+.app.sidebar-collapsed .nav-item {
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0;
+}
+
+.app.sidebar-collapsed .nav-label {
+  display: none;
+}
+
+/* ============================================================
+   Calendar view (Apple Calendar style month grid)
+   ============================================================ */
+.calendar-view {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 44px 40px 80px;
+}
+
+.cal-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.cal-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.cal-sub {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cal-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* -------- segmented filter (All / LME / China) -------- */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: #e9e7e1;
+  border-radius: 9px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #5c5a53;
+  cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease;
+}
+
+.seg-btn:hover {
+  color: #26251f;
+}
+
+.seg-btn.is-active {
+  background: #ffffff;
+  color: #171717;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* -------- month navigation -------- */
+.cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-nav-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 9px;
+  color: #5c5a53;
+  cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease, border-color 0.13s ease;
+}
+
+.cal-nav-btn:hover {
+  background: #faf9f6;
+  color: #171717;
+  border-color: #dcd8cf;
+}
+
+.cal-today-btn {
+  height: 30px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3d3b35;
+  cursor: pointer;
+  transition: background 0.13s ease, border-color 0.13s ease;
+}
+
+.cal-today-btn:hover {
+  background: #faf9f6;
+  border-color: #dcd8cf;
+}
+
+/* -------- layout: month + day detail -------- */
+.cal-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.cal-month {
+  /* Width must never depend on content. In row mode flex-grow/shrink resolves the
+     final width to (container − inspector − gap) whatever the content is; the
+     explicit width:100% is what keeps it full-width once .cal-body switches to a
+     column (see the max-width:1120px block, where align-items:start would
+     otherwise shrink-to-fit this element). */
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.cal-weekdays {
+  display: grid;
+  /* minmax(0,1fr): the default `1fr` is minmax(auto,1fr), whose auto minimum is the
+     item's min-content — a nowrap holiday chip could then widen its own column.
+     Pinning the minimum to 0 keeps all seven columns at exactly 1/7. */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cal-weekdays span {
+  padding: 11px 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cal-grid {
+  display: grid;
+  /* see .cal-weekdays: every column is exactly 1/7 regardless of holiday count */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(106px, auto);
+  width: 100%;
+}
+
+.cal-cell {
+  position: relative;
+  min-width: 0;
+  padding: 7px 8px 9px;
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.cal-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.cal-cell:nth-last-child(-n + 7) {
+  border-bottom: none;
+}
+
+.cal-cell:hover {
+  background: #fbfaf7;
+}
+
+.cal-cell.is-out {
+  background: #fcfbf9;
+}
+
+.cal-cell.is-selected {
+  background: #f7f5ef;
+  box-shadow: inset 0 0 0 1.5px #ddd8cb;
+}
+
+.cal-daynum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.cal-cell.is-out .cal-daynum {
+  color: var(--faint);
+}
+
+.cal-cell.is-weekend .cal-daynum {
+  color: #6f6c64;
+}
+
+.cal-cell.is-today .cal-daynum {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* -------- holiday chips inside a day cell -------- */
+.cal-chips {
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cal-chip {
+  display: block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-chip--lme {
+  background: #e7f0fa;
+  color: #3a6ea5;
+}
+
+.cal-chip--china {
+  background: #fbe9e9;
+  color: #b34747;
+}
+
+.cal-chip--early {
+  background: #f5f8fb;
+  color: #5c7a97;
+  border: 1px solid #d8e4ef;
+}
+
+.cal-chip--makeup {
+  background: #f4f2ec;
+  color: #7c7666;
+  border: 1px dashed #d9d4c7;
+  font-size: 10px;
+}
+
+.cal-more {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--faint);
+}
+
+/* -------- year-data notice -------- */
+.cal-notice {
+  padding: 13px 18px;
+  border-top: 1px solid var(--line-soft);
+  background: #faf8f3;
+  font-size: 12.5px;
+  color: #7a7466;
+}
+
+.cal-notice b {
+  font-weight: 600;
+  color: #5c594f;
+}
+
+/* -------- day detail inspector -------- */
+.cal-detail {
+  flex: 0 0 272px;
+  width: 272px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.detail-day {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #f4f2ec;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.detail-day.is-today {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.detail-weekday {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.detail-month {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail-section {
+  margin-top: 16px;
+}
+
+.detail-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-status {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.detail-status--open {
+  color: #6f6c64;
+  font-weight: 400;
+}
+
+.detail-list {
+  margin-top: 7px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.detail-list li {
+  font-size: 12.5px;
+  color: #4a4842;
+  padding-left: 12px;
+  position: relative;
+  line-height: 1.45;
+}
+
+.detail-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.detail-list--lme li::before {
+  background: #8ab0dc;
+}
+
+.detail-list--china li::before {
+  background: #e39a9a;
+}
+
+.detail-list--makeup li::before {
+  background: #c3bcab;
+}
+
+.detail-empty {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* -------- legend -------- */
+.cal-legend {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legend-dot--lme {
+  background: #9dbfe2;
+}
+
+.legend-dot--china {
+  background: #e8a5a5;
+}
+
+.legend-dot--makeup {
+  background: #f4f2ec;
+  border: 1px dashed #c9c3b4;
+}
+
+.legend-dot--early {
+  background: #ffffff;
+  border: 1px solid #b9cee0;
+}
+
+.legend-note {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+/* -------- Calendar responsive -------- */
+@media (max-width: 1120px) {
+  .cal-body {
+    flex-direction: column;
+    /* Root cause of the "some months are narrow" bug: in a column flex container
+       align-items governs the HORIZONTAL axis, so the inherited
+       `align-items: flex-start` made every child shrink-to-fit its own content.
+       Holiday-free months (e.g. July 2026) therefore collapsed to a narrow strip,
+       while months with long holiday chips filled the row. Stretching fixes it for
+       every month, independently of content. */
+    align-items: stretch;
+  }
+  .cal-month {
+    width: 100%;
+    max-width: 100%;
+  }
+  .cal-detail {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .calendar-view {
+    padding: 32px 24px 64px;
+  }
+  .cal-grid {
+    grid-auto-rows: minmax(88px, auto);
+  }
+}
+
+/* ============================================================
+   History view (Sidebar → History)
+   复用现有 design token 与 .todo-item / .subtask-* / .add-* 组件，
+   保证字体、圆角、阴影、颜色与 Dashboard 完全一致。
+   ============================================================ */
+.history-view {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 44px 40px 80px;
+}
+
+.hist-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.hist-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 260px;
+}
+
+.hist-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+/* -------- Search History -------- */
+.hist-search-wrap {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+}
+
+.hist-search {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.hist-search:focus {
+  border-color: #cfcbc2;
+  background: #fff;
+}
+
+.hist-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 380px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+  padding: 6px;
+  z-index: 70;
+}
+
+.hist-result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.hist-result:hover,
+.hist-result:focus-visible {
+  background: #f5f3ee;
+}
+
+.hist-result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hist-result-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* Completed / In Progress pill */
+.hist-result-status {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.hist-result-status--done {
+  background: #eaf3ef;
+  color: #4e8a72;
+}
+
+.hist-result-status--open {
+  background: #f4f2ec;
+  color: #7c7666;
+}
+
+.hist-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.hist-result-cat {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hist-result-parent {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-result-parent::before {
+  content: "· ";
+}
+
+.hist-result-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.hist-empty {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* -------- month / year jump + backup buttons -------- */
+.hist-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hist-jump {
+  display: flex;
+  gap: 6px;
+}
+
+.hist-select {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #3d3b35;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  outline: none;
+}
+
+.hist-btn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3d3b35;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.13s ease, border-color 0.13s ease;
+}
+
+.hist-btn:hover {
+  background: #faf9f6;
+  border-color: #dcd8cf;
+}
+
+.hist-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* -------- layout: 40% calendar / 60% day detail -------- */
+.hist-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.hist-cal {
+  flex: 0 0 40%;
+  width: 40%;
+  max-width: 40%;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.hist-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.hist-weekdays span {
+  padding: 10px 0;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hist-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(54px, auto);
+  width: 100%;
+}
+
+.hist-cell {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 4px 8px;
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.hist-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.hist-cell:nth-last-child(-n + 7) {
+  border-bottom: none;
+}
+
+.hist-cell:hover {
+  background: #fbfaf7;
+}
+
+.hist-cell.is-out {
+  background: #fcfbf9;
+}
+
+.hist-cell.is-selected {
+  background: #f7f5ef;
+  box-shadow: inset 0 0 0 1.5px #ddd8cb;
+}
+
+.hist-daynum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.hist-cell.is-out .hist-daynum {
+  color: var(--faint);
+}
+
+.hist-cell.is-today .hist-daynum {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* -------- the status dot -------- */
+.hist-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  display: block;
+  background: #d2d2d2;
+}
+
+.hist-dot--green {
+  background: #80bea5;
+}
+
+.hist-dot--pink {
+  background: #e5a6af;
+}
+
+.hist-dot--grey {
+  background: #d2d2d2;
+}
+
+/* -------- day detail -------- */
+.hist-day {
+  flex: 1 1 60%;
+  width: 60%;
+  max-width: 60%;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 22px 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.hist-day-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.hist-day-date {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hist-menu-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease;
+}
+
+.hist-menu-btn:hover {
+  background: #f2f0ea;
+  color: var(--ink);
+}
+
+.hist-menu-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.hist-menu {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  min-width: 150px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+  padding: 6px;
+  z-index: 60;
+}
+
+.hist-section {
+  margin-top: 18px;
+}
+
+.hist-sec-title {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hist-list,
+.hist-subs {
+  list-style: none;
+}
+
+.hist-subs {
+  margin-left: 29px; /* aligns a subtask checkbox with the parent's text */
+}
+
+.hist-sub {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 2px;
+  animation: fade-in 0.2s ease;
+}
+
+.hist-sub.is-done .subtask-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.3px;
+  color: var(--faint);
+}
+
+/* completion time: hidden until the row is hovered */
+.hist-time {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.todo-item:hover .hist-time,
+.hist-sub:hover .hist-time {
+  opacity: 1;
+}
+
+.hist-task {
+  list-style: none;
+}
+
+.hist-task.is-dragging,
+.hist-sub.is-dragging {
+  opacity: 0.5;
+}
+
+/* ------------------------------------------------------------------
+   Wide windows: the left calendar stays put and the right-hand task
+   list scrolls on its own. Narrow windows stack and scroll naturally,
+   so there is never a nested scrollbar.
+   ------------------------------------------------------------------ */
+@media (min-width: 1121px) {
+  .hist-cal {
+    position: sticky;
+    top: 24px;
+  }
+  .hist-day {
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1120px) {
+  .hist-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hist-cal,
+  .hist-day {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .history-view {
+    padding: 32px 24px 64px;
+  }
+}
+
+/* ============================================================
+   Inline rename — click a task name to edit it in place.
+   The input keeps the original element's class, so font, size,
+   colour, indent, flex sizing and the dashed separator are all
+   unchanged; only the native input chrome is removed.
+   ============================================================ */
+.is-renameable {
+  cursor: text;
+}
+
+.task-edit-input {
+  /* Keep the original element's class for font, size, colour, line-height,
+     weight, indent and flex sizing — so ONLY the native input chrome is removed
+     here. Setting `font`/`line-height` to `inherit` would override that class and
+     change the text size, so it is deliberately not done. */
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.04);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.task-edit-input:focus {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* a completed row keeps its faint look while being renamed */
+.todo-item.completed .task-edit-input {
+  color: var(--faint);
+}
+
+html.widget-mode .task-edit-input {
+  -webkit-app-region: no-drag;
+}
+
+/* ============================================================
+   Desktop Widget mode (Electron transparent panel)
+   仅当以 ?mode=widget 打开时生效；网页版 Dashboard 完全不受影响。
+   ============================================================ */
+html.widget-mode,
+html.widget-mode body {
+  background: transparent !important;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 桌面面板只保留 5 张卡片：隐藏页面标题、页脚与管理面板 */
+html.widget-mode .site-header,
+html.widget-mode .site-footer,
+html.widget-mode .widgets-panel {
+  display: none !important;
+}
+
+/* Panel 逻辑宽度由 Panel Width 设置决定（--panel-width 由 widget-bridge 写入） */
+html.widget-mode .page {
+  width: var(--panel-width, 682px);
+  max-width: none;
+  margin: 0;
+  padding: 14px;
+}
+
+/* 顶部 10px 完全透明的整体拖动条（无文字、无图标） */
+html.widget-mode .panel-drag-bar {
+  display: block;
+  height: 10px;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------
+   两列独立 Masonry：每列各自向下堆叠，互不影响行高
+   LEFT : Today → This Month
+   RIGHT: Date → Goals 🍃 → Overview
+   ------------------------------------------------------------ */
+html.widget-mode .dashboard {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px; /* 列间距 */
+  grid-template-columns: none;
+  grid-template-areas: none;
+  grid-auto-flow: row;
+}
+
+html.widget-mode .panel-col {
+  flex: 1 1 0; /* 左右两列始终等宽 */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px; /* 同列卡片之间的统一 vertical gap */
+}
+
+/* 列内不再使用 grid 定位，卡片高度完全由内容决定 */
+html.widget-mode .card,
+html.widget-mode .widget {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+/* 整体拖动由 widget-bridge 的 pointer 事件处理；禁用原生 app-region 以避免冲突 */
+html.widget-mode .card,
+html.widget-mode .widget,
+html.widget-mode .panel-col,
+html.widget-mode .dashboard,
+html.widget-mode .drag-handle,
+html.widget-mode button,
+html.widget-mode input,
+html.widget-mode .add-btn,
+html.widget-mode .add-form,
+html.widget-mode .widget-menu-btn,
+html.widget-mode .widget-menu {
+  -webkit-app-region: no-drag;
+}
+
+/* ------------------------------------------------------------
+   App shell / Sidebar / Calendar 只属于网页版界面。
+   桌面面板必须与加入 Sidebar 之前完全一致：把外壳还原成普通块级容器，
+   并彻底隐藏 Sidebar 与 Calendar（.page 仍然是被测量的唯一面板根节点，
+   widget-bridge 的 getBoundingClientRect(.page) 结果不变）。
+   ------------------------------------------------------------ */
+html.widget-mode .app {
+  display: block;
+  min-height: 0;
+}
+
+html.widget-mode .app-main {
+  display: block;
+  min-width: 0;
+}
+
+html.widget-mode .sidebar,
+html.widget-mode .calendar-view,
+html.widget-mode .history-view {
+  display: none !important;
+}
+
+html.widget-mode [data-view-panel="dashboard"] {
+  display: block !important;
+}

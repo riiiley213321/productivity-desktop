@@ -1,0 +1,24 @@
+{
+  "region": "LME",
+  "regionLabel": "LME Holidays",
+  "year": 2026,
+  "verified": true,
+  "source": {
+    "name": "LME Clear Member Circular 24-038 — Calendar and Market Holiday, \"LME Clear Calendar 2025-2026\" (28 November 2024)",
+    "url": "https://www.lme.com/-/media/Files/News/Member-Circulars/2024/24-038-Calendar-and-Market-Holiday-LME-Clear-Calendar-2025-2026.pdf",
+    "type": "official",
+    "retrieved": "2026-10-09",
+    "notes": "Official LME market calendar. Codes: X = \"LME Clear and LME are closed\"; Y = \"UK Bank Holiday. LME Closed; LME Clear may issue Margin Calls in USD\"; O = US bank holiday on which the LME is OPEN (non-LME Prompt Day only — Martin Luther King Day, Presidents' Day, Juneteenth, US Independence Day, US Labour Day, Columbus Day, Veterans Day, Thanksgiving). Only X and Y dates are market closures. 2026 early closes are NOT listed here: LME publishes those separately in its annual \"Non-Business Days\" notice, and the 2026/2027 notice could not be retrieved (HTTP 403), so no early-close dates are asserted for 2026."
+  },
+  "closures": [
+    { "date": "2026-01-01", "name": "New Year's Day", "code": "X" },
+    { "date": "2026-04-03", "name": "Good Friday", "code": "X", "note": "UK & US" },
+    { "date": "2026-04-06", "name": "Easter Monday", "code": "Y", "note": "UK" },
+    { "date": "2026-05-04", "name": "Early May Bank Holiday", "code": "Y", "note": "UK" },
+    { "date": "2026-05-25", "name": "Spring Bank Holiday", "code": "X", "note": "UK Spring Bank Holiday / US Memorial Day" },
+    { "date": "2026-08-31", "name": "Summer Bank Holiday", "code": "Y", "note": "UK" },
+    { "date": "2026-12-25", "name": "Christmas Day", "code": "X", "note": "UK & US" },
+    { "date": "2026-12-28", "name": "Boxing Day Observed", "code": "Y", "note": "UK" }
+  ],
+  "earlyCloses": []
+}

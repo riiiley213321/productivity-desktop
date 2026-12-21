@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productivity Dashboard</title>
+  <script>
+    // Desktop Widget mode: enabled only when opened as ?mode=widget (Electron panel).
+    // The normal file:// dashboard (no query) is completely unaffected.
+    if (/[?&]mode=widget/.test(location.search)) {
+      document.documentElement.classList.add("widget-mode");
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ===== Sidebar (macOS-style, collapsible) ===== -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-head">
+        <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+                aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4.5" width="18" height="15" rx="4"/>
+            <path d="M9.5 4.5v15"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" data-view="calendar" title="Calendar" aria-current="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="4"/>
+              <path d="M3 10h18"/>
+              <path d="M8 3v4"/>
+              <path d="M16 3v4"/>
+            </svg>
+          </span>
+          <span class="nav-label">Calendar</span>
+        </button>
+
+        <button type="button" class="nav-item is-active" data-view="dashboard" title="Dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/>
+              <rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/>
+              <rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/>
+              <rect x="13.5" y="13.5" width="7" height="7" rx="2.2"/>
+            </svg>
+          </span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="history" title="History" aria-current="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/>
+              <path d="M3.6 4.6V9H8"/>
+              <path d="M12 7.8v4.6l3 1.8"/>
+            </svg>
+          </span>
+          <span class="nav-label">History</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="app-main" id="app-main">
+
+    <div class="page" data-view-panel="dashboard">
+
+    <!-- ===== Page header ===== -->
+    <header class="site-header">
+      <div class="header-left">
+        <h1 class="page-title">Today</h1>
+        <p class="page-sub">Personal productivity dashboard</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="edit-widgets-btn" class="edit-widgets-btn">Edit Widgets</button>
+        <span class="header-tag">PRODUCTIVITY</span>
+      </div>
+    </header>
+
+    <div class="dashboard">
+
+      <!-- ===== Today (main card) ===== -->
+      <section class="card card--today" data-widget="today" aria-labelledby="title-today">
+        <button type="button" class="widget-menu-btn" data-menu-btn="today" aria-label="Widget menu" aria-haspopup="true">⋯</button>
+        <div class="widget-menu hidden" data-menu="today">
+          <button type="button" class="menu-item" data-menu-remove="today">Remove Widget</button>
+          <div class="menu-confirm hidden">
+            <p class="menu-confirm-text">Remove this widget?</p>
+            <div class="menu-confirm-actions">
+              <button type="button" class="menu-cancel">Cancel</button>
+              <button type="button" class="menu-ok">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <header class="card-head drag-handle">
+          <h2 class="card-title" id="title-today">Today</h2>
+        </header>
+
+        <div class="add-task">
+          <button type="button" class="add-btn" data-add="today">
+            <span class="add-icon">＋</span> Add
+          </button>
+          <form class="add-form hidden" data-type="today" autocomplete="off">
+            <input type="text" class="todo-input" data-input="today" maxlength="200">
+            <span class="add-hint">Enter to add · Esc to cancel</span>
+          </form>
+        </div>
+
+        <ul class="todo-list" data-list="today"></ul>
+        <p class="empty-state hidden" data-empty="today">No tasks yet</p>
+
+        <div class="completed-block hidden" data-completed-block="today">
+          <button type="button" class="completed-toggle" data-toggle="today" aria-expanded="true">
+            <span class="chev">⌄</span> Completed <b class="completed-num" data-completed="today">0</b>
+          </button>
+          <ul class="completed-list" data-completed-list="today"></ul>
+        </div>
+
+        <div class="card-tail">
+          <span>Pending <b data-pending="today">0</b></span>
+        </div>
+      </section>
+
+      <!-- ===== Date widget ===== -->
+      <aside class="widget widget--date" data-widget="date" aria-label="Date">
+        <button type="button" class="widget-menu-btn" data-menu-btn="date" aria-label="Widget menu" aria-haspopup="true">⋯</button>
+        <div class="widget-menu hidden" data-menu="date">
+          <button type="button" class="menu-item" data-menu-remove="date">Remove Widget</button>
+          <div class="menu-confirm hidden">
+            <p class="menu-confirm-text">Remove this widget?</p>
+            <div class="menu-confirm-actions">
+              <button type="button" class="menu-cancel">Cancel</button>
+              <button type="button" class="menu-ok">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <header class="wdate-head drag-handle">Date</header>
+        <div class="wdate-body">
+          <div class="date-num" id="widget-daynum">—</div>
+          <div class="date-info" id="widget-date-info">…</div>
+        </div>
+      </aside>
+
+      <!-- ===== Overview widget ===== -->
+      <aside class="widget widget--stats" data-widget="stats" aria-label="Task overview">
+        <button type="button" class="widget-menu-btn" data-menu-btn="stats" aria-label="Widget menu" aria-haspopup="true">⋯</button>
+        <div class="widget-menu hidden" data-menu="stats">
+          <button type="button" class="menu-item" data-menu-remove="stats">Remove Widget</button>
+          <div class="menu-confirm hidden">
+            <p class="menu-confirm-text">Remove this widget?</p>
+            <div class="menu-confirm-actions">
+              <button type="button" class="menu-cancel">Cancel</button>
+              <button type="button" class="menu-ok">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="kicker">OVERVIEW</span>
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-value" id="stat-left">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-value" id="stat-completed">0</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+        <div class="progress-row">
+          <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+          <span class="pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-label" id="progress-label">Today's progress 0%</div>
+      </aside>
+
+      <!-- ===== Goals ===== -->
+      <section class="card card--ongoing" data-widget="goals" aria-labelledby="title-goals">
+        <button type="button" class="widget-menu-btn" data-menu-btn="goals" aria-label="Widget menu" aria-haspopup="true">⋯</button>
+        <div class="widget-menu hidden" data-menu="goals">
+          <button type="button" class="menu-item" data-menu-remove="goals">Remove Widget</button>
+          <div class="menu-confirm hidden">
+            <p class="menu-confirm-text">Remove this widget?</p>
+            <div class="menu-confirm-actions">
+              <button type="button" class="menu-cancel">Cancel</button>
+              <button type="button" class="menu-ok">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="goals-title drag-handle" id="title-goals">Goals 🍃</h2>
+
+        <ul class="goals-list" data-list="ongoing"></ul>
+        <p class="empty-state hidden" data-empty="ongoing">No goals yet</p>
+
+        <div class="add-task">
+          <button type="button" class="add-btn" data-add="ongoing">
+            <span class="add-icon">＋</span> Add
+          </button>
+          <form class="add-form hidden" data-type="ongoing" autocomplete="off">
+            <input type="text" class="todo-input" data-input="ongoing" maxlength="200">
+            <span class="add-hint">Enter to add · Esc to cancel</span>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== Daily ===== -->
+      <section class="card card--daily" data-widget="daily" aria-labelledby="title-daily">
+        <button type="button" class="widget-menu-btn" data-menu-btn="daily" aria-label="Widget menu" aria-haspopup="true">⋯</button>
+        <div class="widget-menu hidden" data-menu="daily">
+          <button type="button" class="menu-item" data-menu-remove="daily">Remove Widget</button>
+          <div class="menu-confirm hidden">
+            <p class="menu-confirm-text">Remove this widget?</p>
+            <div class="menu-confirm-actions">
+              <button type="button" class="menu-cancel">Cancel</button>
+              <button type="button" class="menu-ok">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tm-body">
+          <div class="tm-left drag-handle">
+            <div class="month-info">
+              <span class="tm-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h11"/><path d="M8 12h11"/><path d="M8 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div class="month-text">
+                <div class="tm-monthnum" id="tm-monthnum">—</div>
+                <div class="tm-label" id="title-daily">This Month</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tm-right">
+            <ul class="tm-list" data-list="daily"></ul>
+            <p class="empty-state hidden" data-empty="daily">No tasks yet</p>
+            <div class="add-task">
+              <button type="button" class="add-btn" data-add="daily">
+                <span class="add-icon">＋</span> Add
+              </button>
+              <form class="add-form hidden" data-type="daily" autocomplete="off">
+                <input type="text" class="todo-input" data-input="daily" maxlength="200">
+                <span class="add-hint">Enter to add · Esc to cancel</span>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /dashboard -->
+
+    <!-- Hidden widgets management panel -->
+    <div class="widgets-panel hidden" id="widgets-panel">
+      <h4>Hidden Widgets</h4>
+      <div id="hidden-widgets-list" class="hidden-widgets-list"></div>
+      <p id="hidden-widgets-empty" class="hidden-widgets-empty hidden">No hidden widgets</p>
+    </div>
+
+    <footer class="site-footer">Data stored locally · Auto-resets daily</footer>
+    </div><!-- /.page (Dashboard view) -->
+
+    <!-- ===== Calendar view ===== -->
+    <section class="calendar-view hidden" id="calendar-view" data-view-panel="calendar" aria-label="Calendar">
+
+      <header class="cal-toolbar">
+        <div class="cal-toolbar-left">
+          <h1 class="cal-title" id="cal-title">—</h1>
+          <p class="cal-sub" id="cal-sub"></p>
+        </div>
+
+        <div class="cal-toolbar-right">
+          <div class="seg" role="group" aria-label="Holiday filter">
+            <button type="button" class="seg-btn is-active" data-filter="all">All</button>
+            <button type="button" class="seg-btn" data-filter="lme">LME</button>
+            <button type="button" class="seg-btn" data-filter="china">China</button>
+          </div>
+
+          <div class="cal-nav">
+            <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Previous month" title="Previous month">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+            </button>
+            <button type="button" class="cal-today-btn" id="cal-today">Today</button>
+            <button type="button" class="cal-nav-btn" id="cal-next" aria-label="Next month" title="Next month">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="cal-body">
+        <div class="cal-month">
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
+            <span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="cal-grid" id="cal-grid" role="grid" aria-label="Month"></div>
+          <div id="cal-notice"></div>
+        </div>
+
+        <aside class="cal-detail" id="cal-detail" aria-live="polite"></aside>
+      </div>
+
+      <footer class="cal-legend">
+        <div class="legend-items">
+          <span class="legend-item"><i class="legend-dot legend-dot--lme"></i>LME holiday</span>
+          <span class="legend-item"><i class="legend-dot legend-dot--china"></i>China holiday</span>
+          <span class="legend-item"><i class="legend-dot legend-dot--makeup"></i>Makeup workday</span>
+          <span class="legend-item"><i class="legend-dot legend-dot--early"></i>Early close</span>
+        </div>
+        <p class="legend-note" id="cal-data-note"></p>
+      </footer>
+    </section>
+
+    <!-- ===== History view (all local, offline) ===== -->
+    <section class="history-view hidden" id="history-view" data-view-panel="history" aria-label="History">
+    <header class="hist-toolbar">
+      <div class="hist-left">
+        <h1 class="hist-title">History</h1>
+        <div class="hist-search-wrap">
+          <input type="search" id="hist-search" class="hist-search" placeholder="Search History"
+                 autocomplete="off" aria-label="Search History">
+          <div class="hist-results hidden" id="hist-results" role="listbox" aria-label="Search results"></div>
+        </div>
+      </div>
+
+      <div class="hist-right">
+        <div class="hist-jump">
+          <select class="hist-select" id="hist-month" aria-label="Month"></select>
+          <select class="hist-select" id="hist-year" aria-label="Year"></select>
+        </div>
+        <button type="button" class="hist-btn" id="hist-export">Export History</button>
+        <button type="button" class="hist-btn" id="hist-import">Import History</button>
+        <input type="file" id="hist-file" class="hidden" accept="application/json,.json">
+      </div>
+    </header>
+
+    <div class="hist-body">
+      <div class="hist-cal">
+        <div class="hist-weekdays" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
+          <span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="hist-grid" id="hist-grid" role="grid" aria-label="History month"></div>
+      </div>
+
+      <div class="hist-day" id="hist-day"></div>
+    </div>
+    </section>
+
+    </div><!-- /.app-main -->
+  </div><!-- /.app -->
+
+  <!-- History dialog: delete confirmation, Clear Day, import preview -->
+  <div class="modal-overlay hidden" id="hist-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hist-modal-title">
+      <h3 id="hist-modal-title">History</h3>
+      <div class="hist-modal-body" id="hist-modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-neutral" id="hist-modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="hist-modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirmation dialog -->
+  <div class="modal-overlay hidden" id="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Delete task</h3>
+      <p class="modal-text">Delete "<span id="modal-task-text"></span>"? This can't be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-neutral" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <script src="script.js"></script>
+  <!-- History data layer: loaded in BOTH windows so every task mutation is
+       recorded, including changes made from the desktop widget panel. -->
+  <script src="history/history-store.js"></script>
+  <!-- Calendar: verified holiday data (bundled, offline) + month view. No network at runtime. -->
+  <script src="calendar/holidays-data.js"></script>
+  <script src="calendar/calendar.js"></script>
+  <!-- History UI (full Dashboard only; inert in the desktop widget panel) -->
+  <script src="history/history.js"></script>
+  <!-- Electron desktop panel bridge (no-op in a normal browser) -->
+  <script src="electron/widget-bridge.js"></script>
+</body>
+</html>
